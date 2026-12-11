@@ -1,5 +1,6 @@
 import bcrypt from "bcrypt";
 import Admin from "../models/Admin.js";
+import { credentialError } from "../utils/credential.util.js";
 
 const SUPER_ADMIN_MANAGED_ROLES = [
   "DINING_ADMIN",
@@ -53,6 +54,13 @@ export const createAdmin = async (req, res) => {
       });
     }
 
+    const passwordProblem = credentialError(password);
+    if (passwordProblem) {
+      return res.status(400).json({
+        message: passwordProblem,
+      });
+    }
+
     const existingAdmin = await Admin.findOne({
       email: email.toLowerCase(),
     });
@@ -63,7 +71,7 @@ export const createAdmin = async (req, res) => {
       });
     }
 
-    const passwordHash = await bcrypt.hash(password, 10);
+    const passwordHash = await bcrypt.hash(String(password), 10);
 
     const admin = await Admin.create({
       name,

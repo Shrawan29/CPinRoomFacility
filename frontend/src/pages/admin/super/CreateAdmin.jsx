@@ -3,6 +3,32 @@ import AdminLayout from "../../../layouts/AdminLayout";
 import { createAdmin } from "../../../services/admin.service";
 import { useAdminAuth } from "../../../context/AdminAuthContext";
 
+const PASSWORD_MIN_LENGTH = 8;
+
+// Returns an error message, or "" when the value is a usable PIN or password.
+const credentialError = (value) => {
+  const credential = String(value || "");
+
+  if (/^\d{6}$/.test(credential)) {
+    const digits = credential.split("").map(Number);
+    const steps = digits.slice(1).map((d, i) => d - digits[i]);
+    const isWeak =
+      /^(\d)\1{5}$/.test(credential) ||
+      steps.every((s) => s === 1) ||
+      steps.every((s) => s === -1);
+
+    return isWeak
+      ? "That PIN is too easy to guess — avoid the same digit repeated or a run like 123456"
+      : "";
+  }
+
+  if (credential.length < PASSWORD_MIN_LENGTH) {
+    return `Use a 6-digit PIN, or a password of at least ${PASSWORD_MIN_LENGTH} characters`;
+  }
+
+  return "";
+};
+
 export default function CreateAdmin() {
   const { admin, loading: authLoading } = useAdminAuth();
 
@@ -85,6 +111,13 @@ export default function CreateAdmin() {
     setError("");
     setSuccess("");
     setCopyFeedback("");
+
+    const passwordProblem = credentialError(form.password);
+    if (passwordProblem) {
+      setError(passwordProblem);
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -167,7 +200,7 @@ export default function CreateAdmin() {
                 Login ID: <span className="font-mono">{createdCredentials.loginId}</span>
               </p>
               <p>
-                Password: <span className="font-mono">{createdCredentials.password}</span>
+                PIN or password: <span className="font-mono">{createdCredentials.password}</span>
               </p>
 
               <div className="mt-3 flex flex-wrap gap-2">
@@ -175,7 +208,7 @@ export default function CreateAdmin() {
                   type="button"
                   onClick={() =>
                     copyText(
-                      `Login ID: ${createdCredentials.loginId}\nPassword: ${createdCredentials.password}`,
+                      `Login ID: ${createdCredentials.loginId}\nPIN or password: ${createdCredentials.password}`,
                       "Credentials"
                     )
                   }
@@ -271,10 +304,10 @@ export default function CreateAdmin() {
                 />
               </div>
 
-              {/* Password */}
+              {/* PIN or password */}
               <div>
                 <label className="block text-sm font-medium text-[var(--text-primary)] mb-1">
-                  Password
+                  PIN or password
                 </label>
                 <div className="flex gap-2">
                   <input
@@ -282,7 +315,7 @@ export default function CreateAdmin() {
                     type="password"
                     value={form.password}
                     onChange={handleChange}
-                    placeholder="Minimum 8 characters"
+                    placeholder="6-digit PIN or password"
                     required
                     className="w-full bg-white border border-gray-300 rounded-xl px-4 py-2 text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--brand)]"
                   />
@@ -294,6 +327,9 @@ export default function CreateAdmin() {
                     Generate
                   </button>
                 </div>
+                <p className="text-xs text-[var(--text-muted)] mt-1">
+                  A 6-digit PIN, or a password of at least {PASSWORD_MIN_LENGTH} characters
+                </p>
               </div>
 
               {/* Role — Full Width */}

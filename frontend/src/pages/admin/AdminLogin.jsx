@@ -137,7 +137,8 @@ export default function AdminLogin() {
             <div className="relative">
               <input
                 type={showPassword ? "text" : "password"}
-                placeholder="Password"
+                placeholder="6-digit PIN or password"
+                aria-label="PIN or password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
@@ -158,7 +159,7 @@ export default function AdminLogin() {
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
                 className="absolute inset-y-0 right-0 px-4 text-sm text-(--brand) font-medium hover:opacity-80"
-                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-label={showPassword ? "Hide PIN or password" : "Show PIN or password"}
               >
                 {showPassword ? "Hide" : "Show"}
               </button>

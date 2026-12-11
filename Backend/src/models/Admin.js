@@ -42,6 +42,14 @@ const adminSchema = new mongoose.Schema(
     },
     lastLoginAt: {
       type: Date
+    },
+    failedAttempts: {
+      type: Number,
+      default: 0
+    },
+    lockedUntil: {
+      type: Date,
+      default: null
     }
   },
   {
